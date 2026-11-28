@@ -321,3 +321,31 @@ class_static_block_scope_2: {
     }
     expect_stdout: ["PASS", "PASS"]
 }
+
+issue_1303_extends_non_constructor: {
+    options = {
+        side_effects: true,
+        unused: true,
+    }
+    input: {
+        try {
+            (class extends 0 {});
+            console.log("FAIL");
+        } catch (e) {
+            console.log(e instanceof TypeError);
+        }
+        try {
+            (class extends {} {});
+            console.log("FAIL");
+        } catch (e) {
+            console.log(e instanceof TypeError);
+        }
+        try {
+            (class extends (() => {}) {});
+            console.log("FAIL");
+        } catch (e) {
+            console.log(e instanceof TypeError);
+        }
+    }
+    expect_stdout: ["true", "true", "true"]
+}

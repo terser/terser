@@ -951,3 +951,57 @@ template_string_nested: {
         "0\\n 1",
     ]
 }
+
+template_string_evaluate_symbols_with_mangle: {
+    // https://github.com/terser/terser/issues/1770
+    mangle = {}
+    options = {
+        evaluate: true,
+        reduce_vars: true,
+        unused: true,
+    }
+    input: {
+        (function () {
+            const foo = "aa";
+            const bar = "ab";
+            const baz = "ac";
+            console.log(`${foo}${bar}${baz}`);
+            console.log(`${baz}${bar}${foo}`);
+            console.log(`${baz}${foo}${bar}`);
+        })();
+    }
+    expect: {
+        (function () {
+            console.log("aaabac");
+            console.log("acabaa");
+            console.log("acaaab");
+        })();
+    }
+    expect_stdout: [
+        "aaabac",
+        "acabaa",
+        "acaaab",
+    ]
+}
+
+template_string_evaluate_symbols_with_mangle_size: {
+    mangle = {}
+    options = {
+        evaluate: true,
+        reduce_vars: true,
+        unused: true,
+    }
+    input: {
+        (function () {
+            const s = "a very long string";
+            console.log(`${s}1`, `${s}2`, `${s}3`);
+        })();
+    }
+    expect: {
+        (function () {
+            const n = "a very long string";
+            console.log(`${n}1`, `${n}2`, `${n}3`);
+        })();
+    }
+    expect_stdout: "a very long string1 a very long string2 a very long string3"
+}

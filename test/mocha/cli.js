@@ -52,6 +52,28 @@ describe("bin/terser", function() {
             done();
         });
     });
+    it("Should make source map sources relative to the output directory", function(done) {
+        const inputDir = "tmp/issue-375";
+        fs.mkdirSync(inputDir, { recursive: true });
+        fs.writeFileSync(inputDir + "/main.js", 'console.log("main");');
+        fs.writeFileSync(inputDir + "/navbar.js", 'console.log("navbar");');
+
+        const command = [
+            tersercmd,
+            inputDir + "/main.js",
+            inputDir + "/navbar.js",
+            "--source-map url=app.js.map",
+            "--output " + inputDir + "/app.js",
+        ].join(" ");
+
+        exec(command, function(err) {
+            if (err) throw err;
+
+            const map = JSON.parse(read(inputDir + "/app.js.map"));
+            assert.deepStrictEqual(map.sources, ["main.js", "navbar.js"]);
+            done();
+        });
+    });
     it("Should not append source map to output when not using --source-map url=inline", function(done) {
         var command = tersercmd + ' test/input/issue-1323/sample.js';
 

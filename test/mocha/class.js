@@ -68,4 +68,21 @@ describe("Class", function() {
 
         assert.strictEqual(result, 'class A{static a;a;static fil=1;another=""}');
     });
+
+    for (const format of [{}, { quote_keys: true }, { ascii_only: true }]) {
+        it("should print private names as identifiers with " + JSON.stringify(format), async () => {
+            const input = `class C {
+                #é = 1;
+                #𐐀;
+                static #method() {}
+                get #値() { return this.#é; }
+                set #値(value) { this.#é = value; }
+                has(value) { return #𐐀 in value && this.#𐐀; }
+            }`;
+            const { code } = await minify(input, { compress: false, mangle: false, format });
+            assert(!/#["']/.test(code));
+            parse(code);
+            if (format.ascii_only) assert(!/[^\x00-\x7f]/.test(code));
+        });
+    }
 });

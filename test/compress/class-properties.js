@@ -688,3 +688,72 @@ private_async_function_statement_bad: {
         message: "Unexpected token keyword «function», expected operator «in»",
     })
 }
+
+private_names_unicode: {
+    input: {
+        class A {
+            #é = "a";
+            static #値 = "b";
+            #𐐀 = "c";
+            static #method() { return "d"; }
+            get #getter() { return this.#é; }
+            set #setter(v) { this.#é = v; }
+            run() {
+                this.#setter = this.#getter + A.#値;
+                return [this.#é, this?.#𐐀, A.#method(), #𐐀 in this].join(",");
+            }
+        }
+        console.log(new A().run());
+    }
+    expect_exact: 'class A{#é="a";static#値="b";#𐐀="c";static#method(){return"d"}get#getter(){return this.#é}set#setter(v){this.#é=v}run(){this.#setter=this.#getter+A.#値;return[this.#é,this?.#𐐀,A.#method(),#𐐀 in this].join(",")}}console.log((new A).run());'
+    expect_stdout: "ab,c,d,true"
+    node_version = ">=16.4"
+}
+
+private_names_unicode_quote_keys: {
+    format = {
+        quote_keys: true,
+    }
+    input: {
+        class A {
+            #é = "a";
+            static #値 = "b";
+            #𐐀 = "c";
+            static #method() { return "d"; }
+            get #getter() { return this.#é; }
+            set #setter(v) { this.#é = v; }
+            run() {
+                this.#setter = this.#getter + A.#値;
+                return [this.#é, this?.#𐐀, A.#method(), #𐐀 in this].join(",");
+            }
+        }
+        console.log(new A().run());
+    }
+    expect_exact: 'class A{#é="a";static#値="b";#𐐀="c";static#method(){return"d"}get#getter(){return this.#é}set#setter(v){this.#é=v}"run"(){this.#setter=this.#getter+A.#値;return[this.#é,this?.#𐐀,A.#method(),#𐐀 in this].join(",")}}console.log((new A).run());'
+    expect_stdout: "ab,c,d,true"
+    node_version = ">=16.4"
+}
+
+private_names_unicode_ascii_only: {
+    format = {
+        ascii_only: true,
+    }
+    input: {
+        class A {
+            #é = "a";
+            static #値 = "b";
+            #𐐀 = "c";
+            static #method() { return "d"; }
+            get #getter() { return this.#é; }
+            set #setter(v) { this.#é = v; }
+            run() {
+                this.#setter = this.#getter + A.#値;
+                return [this.#é, this?.#𐐀, A.#method(), #𐐀 in this].join(",");
+            }
+        }
+        console.log(new A().run());
+    }
+    expect_exact: 'class A{#\\u00e9="a";static#\\u5024="b";#\\u{10400}="c";static#method(){return"d"}get#getter(){return this.#\\u00e9}set#setter(v){this.#\\u00e9=v}run(){this.#setter=this.#getter+A.#\\u5024;return[this.#\\u00e9,this?.#\\u{10400},A.#method(),#\\u{10400} in this].join(",")}}console.log((new A).run());'
+    expect_stdout: "ab,c,d,true"
+    node_version = ">=16.4"
+}

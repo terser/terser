@@ -133,3 +133,148 @@ issue_452: {
     }
     expect_stdout: 'PASS'
 }
+
+issue_1795_compress: {
+    options = {
+        defaults: true,
+    }
+    input: {
+        {
+            let x = 1;
+            try {
+                throw 0;
+            } catch ({ v = x }) {
+                let x;
+                console.log(v);
+            }
+        }
+    }
+    expect: {
+        {
+            let x = 1;
+            try {
+                throw 0;
+            } catch ({ v: v = x }) {
+                console.log(v);
+            }
+        }
+    }
+    expect_stdout: "1"
+}
+
+issue_1795_mangle: {
+    mangle = {}
+    input: {
+        {
+            let x = 1;
+            try {
+                throw 0;
+            } catch ({ v = x }) {
+                let x = 2;
+                console.log(v, x);
+            }
+        }
+    }
+    expect: {
+        {
+            let t = 1;
+            try {
+                throw 0;
+            } catch ({ v: l = t }) {
+                let t = 2;
+                console.log(l, t);
+            }
+        }
+    }
+    expect_stdout: "1 2"
+}
+
+issue_1795_computed_key: {
+    options = {
+        defaults: true,
+    }
+    mangle = {}
+    input: {
+        {
+            let x = "a";
+            try {
+                throw { a: 42 };
+            } catch ({ [x]: v }) {
+                let x = "b";
+                console.log(v, x);
+            }
+        }
+    }
+    expect_stdout: "42 b"
+}
+
+issue_1795_sibling_param_ref: {
+    options = {
+        defaults: true,
+    }
+    mangle = {}
+    input: {
+        {
+            let a = 1;
+            try {
+                throw { a: 2 };
+            } catch ({ a, b = a }) {
+                let x = 3;
+                console.log(a, b, x);
+            }
+        }
+    }
+    expect_stdout: "2 2 3"
+}
+
+issue_1795_unused_param_no_mangle_collision: {
+    mangle = {}
+    input: {
+        try {
+            throw {};
+        } catch ({ v }) {
+            let y = 1;
+            console.log(y);
+        }
+    }
+    expect_stdout: "1"
+}
+
+issue_1795_arrow_in_default: {
+    options = {
+        defaults: true,
+    }
+    mangle = {}
+    input: {
+        {
+            let x = 7;
+            try {
+                throw {};
+            } catch ({ f = () => x }) {
+                let x = 9;
+                console.log(f(), x);
+            }
+        }
+    }
+    expect_stdout: "7 9"
+}
+
+issue_1795_outer_var_body_let: {
+    options = {
+        defaults: true,
+    }
+    mangle = {}
+    input: {
+        function f() {
+            var x = 1;
+            try {
+                throw {};
+            } catch ({ v = x }) {
+                let x = 2;
+                console.log(v, x);
+            }
+        }
+        f();
+    }
+    expect_stdout: "1 2"
+}

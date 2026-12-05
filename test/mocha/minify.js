@@ -437,6 +437,8 @@ describe("minify", function() {
             "const[a]=[1];var a=2;",
             "const a=1;var[a]=[2];",
             "const[a]=[1];var[a]=[2];",
+            "try{}catch(a){let a=1;}",
+            "try{}catch({a}){let a=1;}",
         ], async code => {
             await assert.doesNotReject(
                 () => minify(code, {

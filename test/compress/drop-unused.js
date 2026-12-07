@@ -4240,3 +4240,92 @@ issue_t1676_usage_in_concise_method_key: {
     expect: {}
     expect_stdout: true
 }
+
+unused_class_expression_cycle_with_side_effect_key: {
+    options = {
+        toplevel: true,
+        unused: true,
+    }
+    input: {
+        function key() {
+            console.log("PASS");
+            return "k";
+        }
+        var P = class {
+            m() { return new W(); }
+        };
+        var W = class {
+            [key()]() { return new P(); }
+        };
+    }
+    expect: {
+        function key() {
+            console.log("PASS");
+            return "k";
+        }
+        key();
+    }
+    expect_stdout: "PASS"
+}
+
+unused_class_expression_self_reference_in_method_with_side_effect_key: {
+    options = {
+        toplevel: true,
+        unused: true,
+    }
+    input: {
+        let W = class {
+            [console.log("PASS")]() { return new W(); }
+        };
+    }
+    expect: {
+        console.log("PASS");
+    }
+    expect_stdout: "PASS"
+}
+
+unused_named_class_expression_cycle_with_side_effect_key: {
+    options = {
+        toplevel: true,
+        unused: true,
+    }
+    input: {
+        const P = class P {
+            m() { return new W(); }
+            n() { return new P(); }
+        };
+        const W = class W {
+            [console.log("PASS")]() { return new P(); }
+        };
+    }
+    expect: {
+        console.log("PASS");
+    }
+    expect_stdout: "PASS"
+}
+
+used_class_expression_with_side_effect_key: {
+    options = {
+        toplevel: true,
+        unused: true,
+    }
+    input: {
+        var P = class {
+            m() { return "PASS"; }
+        };
+        var W = class {
+            [(console.log("key"), "k")]() { return new P(); }
+        };
+        console.log(new W().k().m());
+    }
+    expect: {
+        var P = class {
+            m() { return "PASS"; }
+        };
+        var W = class {
+            [(console.log("key"), "k")]() { return new P(); }
+        };
+        console.log(new W().k().m());
+    }
+    expect_stdout: ["key", "PASS"]
+}

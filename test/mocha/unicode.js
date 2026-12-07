@@ -58,6 +58,42 @@ describe("Unicode", function() {
         }
     });
 
+    it("Should throw error if a reference or binding is a keyword with a escape sequences", async function() {
+        var tests = [
+            'f(c\\u0061tch);',
+            'c\\u0061se => 1;',
+            'function c\\u006cass() {}',
+            'x = t\\u0072ue;',
+            'var { c\\u0061se } = x;',
+        ];
+
+        var fail = function(e) {
+            return e.message === "Escaped characters are not allowed in keywords";
+        }
+
+        for (var i = 0; i < tests.length; i++) {
+            assert.throws(() => parse(tests[i]), fail);
+        }
+    });
+
+    it("Should allow keywords with escape sequences as property names", async function() {
+        var tests = [
+            ['x.c\\u0061tch;', 'x.catch;'],
+            ['x = { c\\u0061tch: 1 };', 'x={catch:1};'],
+            ['x = { c\\u0061tch() {} };', 'x={catch(){}};'],
+            ['({ c\\u0061tch: y } = z);', '({catch:y}=z);'],
+            ['class A { c\\u0061se() {} static c\\u006cass = 1; }', 'class A{case(){}static class=1}'],
+            ['class A { #c\\u0061se; }', 'class A{#case}'],
+        ];
+
+        for (var i = 0; i < tests.length; i++) {
+            assert.strictEqual((await minify(tests[i][0], {
+                compress: false,
+                mangle: false,
+            })).code, tests[i][1]);
+        }
+    });
+
     it("Should read strings containing surrogates correctly", async function() {
         var tests = [
             ['var a = "\ud800\udc00";', 'var a="\\u{10000}";'],

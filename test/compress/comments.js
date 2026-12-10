@@ -1,3 +1,51 @@
+sequence_leading_comment_only_once: {
+    beautify = {
+      comments: true
+    }
+    input: {
+        /*! head */ (a, b);
+    }
+    expect_exact: [
+        "/*! head */a,b;",
+    ]
+}
+
+sequence_leading_comments_only_once: {
+    beautify = {
+      comments: true
+    }
+    input: {
+        /*! c1 */ /*! c2 */ (a, b);
+    }
+    expect_exact: [
+        "/*! c1 */ /*! c2 */a,b;",
+    ]
+}
+
+sequence_leading_comment_in_assign_only_once: {
+    beautify = {
+      comments: true
+    }
+    input: {
+        x = /*! head */ (a(), b());
+    }
+    expect_exact: [
+        "x=(/*! head */a(),b());",
+    ]
+}
+
+sequence_leading_comment_in_return_only_once: {
+    beautify = {
+      comments: true
+    }
+    input: {
+        function f() { return /*! head */ (a(), b()); }
+    }
+    expect_exact: [
+        "function f(){/*! head */return a(),b()}",
+    ]
+}
+
 print_every_comment_only_once: {
     beautify = {
       comments: true

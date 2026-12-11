@@ -739,3 +739,52 @@ issue_3065_4: {
         })();
     }
 }
+
+issue_1818_trailing_pure_after_paren_sequence: {
+    options = {
+        defaults: true,
+    }
+    input: {
+        ((A(), B()) /*#__PURE__*/);
+        run();
+        ((A(), B()) /*@__PURE__*/);
+        new Foo();
+        ((A(), B()) /*#__PURE__*/);
+        (function() {
+            side();
+        })();
+    }
+    expect: {
+        A(), B(), run(), A(), B(), new Foo(), A(), B(), side();
+    }
+}
+
+issue_1818_trailing_license_after_paren_sequence: {
+    options = {
+        defaults: true,
+    }
+    input: {
+        ((A(), B()) /*! @license C1 */);
+        run();
+    }
+    expect_exact: "A(),B()/*! @license C1 */,run();"
+}
+
+issue_1818_trailing_noinline_after_paren_sequence: {
+    options = {
+        defaults: true,
+        inline: 3,
+        side_effects: false,
+    }
+    beautify = {
+        preserve_annotations: true,
+    }
+    input: {
+        function f() {
+            return 1;
+        }
+        ((A(), B()) /*#__NOINLINE__*/);
+        f();
+    }
+    expect_exact: "function f(){return 1}A(),B()/*#__NOINLINE__*/,f();"
+}

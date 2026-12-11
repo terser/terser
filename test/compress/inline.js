@@ -592,3 +592,67 @@ inline_using_correct_arguments: {
         (function(s) { return s.run("123") })(a);
     }
 }
+
+issue_1304_destructuring_param_may_throw: {
+    options = {
+        booleans: true,
+        evaluate: true,
+        inline: true,
+        negate_iife: true,
+        side_effects: true,
+        unused: true,
+    }
+    input: {
+        try {
+            (function({ p: x }) { return x; })();
+        } catch (e) {
+            console.log(e.name);
+        }
+        try {
+            (function([x]) { return x; })();
+        } catch (e) {
+            console.log(e.name);
+        }
+        try {
+            console.log((function({ p: x }) { return 1; })());
+        } catch (e) {
+            console.log(e.name);
+        }
+        try {
+            (function({ p: x } = {}) { return x; })(null);
+        } catch (e) {
+            console.log(e.name);
+        }
+        (function(x = console.log("PASS")) { return 2; })();
+    }
+    expect: {
+        try {
+            !function({ p: x }) {}();
+        } catch (e) {
+            console.log(e.name);
+        }
+        try {
+            !function([x]) {}();
+        } catch (e) {
+            console.log(e.name);
+        }
+        try {
+            console.log(function({ p: x }) { return 1; }());
+        } catch (e) {
+            console.log(e.name);
+        }
+        try {
+            !function({ p: x } = {}) {}(null);
+        } catch (e) {
+            console.log(e.name);
+        }
+        !function(x = console.log("PASS")) {}();
+    }
+    expect_stdout: [
+        "TypeError",
+        "TypeError",
+        "TypeError",
+        "TypeError",
+        "PASS",
+    ]
+}

@@ -179,3 +179,129 @@ keep_fnames_and_avoid_collisions: {
 
     expect_stdout: "PASS"
 }
+
+keep_var_classnames: {
+    options = {
+        keep_classnames: true,
+        toplevel: true,
+    }
+    mangle = {
+        keep_classnames: true,
+        toplevel: true,
+    }
+    input: {
+        class Foo {}
+        var Bar = class {};
+        var Baz = class Named {};
+        export { Foo, Bar, Baz };
+    }
+    expect: {
+        class Foo {}
+        var Bar = class {};
+        var a = class Named {};
+        export { Foo, Bar, a as Baz };
+    }
+}
+
+keep_var_classnames_export_default: {
+    options = {
+        keep_classnames: true,
+        reduce_vars: true,
+        toplevel: true,
+        unused: true,
+    }
+    mangle = {
+        keep_classnames: true,
+        reserved: ["X", "Y"],
+        toplevel: true,
+    }
+    input: {
+        var X = "foo",
+            Y = class {};
+        export { X };
+        export default Y;
+    }
+    expect: {
+        var X = "foo",
+            Y = class {};
+        export { X };
+        export default Y;
+    }
+}
+
+keep_var_fnames_export_default: {
+    options = {
+        keep_fnames: true,
+        reduce_vars: true,
+        toplevel: true,
+        unused: true,
+    }
+    mangle = {
+        keep_fnames: true,
+        toplevel: true,
+    }
+    input: {
+        var X = "foo",
+            Y = function () {},
+            Z = () => {};
+        export { X, Z };
+        export default Y;
+    }
+    expect: {
+        var o = "foo",
+            Y = function () {},
+            Z = () => {};
+        export { o as X, Z };
+        export default Y;
+    }
+}
+
+keep_var_names_preserve_runtime_name: {
+    options = {
+        keep_classnames: true,
+        keep_fnames: true,
+        reduce_vars: true,
+        unused: true,
+    }
+    mangle = {
+        keep_classnames: true,
+        keep_fnames: true,
+    }
+    input: {
+        function foo() {
+            var MyClass = class {};
+            var myFn = function () {};
+            var myArrow = () => {};
+            return [MyClass, myFn, myArrow].map(o => o.name);
+        }
+        console.log(foo().join(" "));
+    }
+    expect: {
+        function foo() {
+            var MyClass = class {};
+            var myFn = function () {};
+            var myArrow = () => {};
+            return [MyClass, myFn, myArrow].map(o => o.name);
+        }
+        console.log(foo().join(" "));
+    }
+    expect_stdout: "MyClass myFn myArrow"
+}
+
+keep_var_classnames_and_avoid_collisions: {
+    mangle = {
+        keep_classnames: true,
+    }
+    input: {
+        global.t = "ttttttttttttttttttttt";
+        (function testBug() {
+            var param1 = "PASS";
+            return () => {
+                console.log(param1);
+                var t = class {};
+                return t;
+            };
+        })()();
+    }
+    expect_stdout: "PASS"
+}

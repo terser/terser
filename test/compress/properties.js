@@ -2603,3 +2603,57 @@ mangle_undeclared_properties: {
         var r={o:function(){return a.t()}};
     }
 }
+
+issue_956_proto_setter: {
+    options = {
+        evaluate: true,
+        join_vars: true,
+    }
+    input: {
+        const x = { __proto__: { set p(v) { this._p = v; } } };
+        x.p = 1;
+        console.log(Object.prototype.hasOwnProperty.call(x, "p"), x._p, x.p);
+    }
+    expect: {
+        const x = { __proto__: { set p(v) { this._p = v; } } };
+        x.p = 1;
+        console.log(Object.prototype.hasOwnProperty.call(x, "p"), x._p, x.p);
+    }
+    expect_stdout: "false 1 undefined"
+}
+
+issue_956_proto_setter_multiple: {
+    options = {
+        evaluate: true,
+        join_vars: true,
+        sequences: true,
+    }
+    input: {
+        const o = { __proto__: { set a(v) { this._a = v; }, set b(v) { this._b = v; } } };
+        o.a = 1;
+        o.b = 2;
+        console.log(o._a, o._b, Object.prototype.hasOwnProperty.call(o, "a"));
+    }
+    expect: {
+        const o = { __proto__: { set a(v) { this._a = v; }, set b(v) { this._b = v; } } };
+        o.a = 1, o.b = 2, console.log(o._a, o._b, Object.prototype.hasOwnProperty.call(o, "a"));
+    }
+    expect_stdout: "1 2 false"
+}
+
+issue_956_join_proto_itself: {
+    options = {
+        evaluate: true,
+        join_vars: true,
+    }
+    input: {
+        const o = {};
+        o.__proto__ = null;
+        console.log(Object.getPrototypeOf(o) === null);
+    }
+    expect: {
+        const o = { __proto__: null };
+        console.log(Object.getPrototypeOf(o) === null);
+    }
+    expect_stdout: "true"
+}

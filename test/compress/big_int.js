@@ -107,3 +107,86 @@ big_int_slow_math_counter_examples: {
     expect_exact: "console.log({slow:999n**999n});"
     expect_stdout: true
 }
+
+big_int_division_by_zero_statement: {
+    node_version = ">= 12"
+    options = {
+        defaults: true
+    }
+    input: {
+        0 / 0n;
+    }
+    expect_exact: "0/0n;"
+    expect_stdout: true
+}
+
+big_int_mixed_types_statement: {
+    node_version = ">= 12"
+    options = {
+        defaults: true
+    }
+    input: {
+        0n / 1;
+    }
+    expect_exact: "0n/1;"
+    expect_stdout: true
+}
+
+big_int_modulo_by_zero_statement: {
+    node_version = ">= 12"
+    options = {
+        defaults: true
+    }
+    input: {
+        1n % 0n;
+    }
+    expect_exact: "1n%0n;"
+    expect_stdout: true
+}
+
+big_int_unsigned_shift_statement: {
+    node_version = ">= 12"
+    options = {
+        defaults: true
+    }
+    input: {
+        1n >>> 0n;
+    }
+    expect_exact: "1n>>>0n;"
+    expect_stdout: true
+}
+
+big_int_negative_exponent_statement: {
+    node_version = ">= 12"
+    options = {
+        defaults: true
+    }
+    input: {
+        1n ** -1n;
+    }
+    expect_exact: "1n**-1n;"
+    expect_stdout: true
+}
+
+big_int_pure_math_statement: {
+    node_version = ">= 12"
+    options = {
+        defaults: true
+    }
+    input: {
+        1n + 2n;
+    }
+    expect_exact: ""
+}
+
+big_int_operator_keeps_side_effect_operand: {
+    node_version = ">= 12"
+    options = {
+        defaults: true
+    }
+    input: {
+        console.log("PASS") / 0n;
+    }
+    expect_exact: 'console.log("PASS")/0n;'
+    expect_stdout: true
+}

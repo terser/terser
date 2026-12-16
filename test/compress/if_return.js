@@ -616,3 +616,25 @@ issue_t1606_2: {
     expect_stdout: "PASS"
 }
 
+
+if_return_keeps_class_in_scope: {
+    options = {
+        if_return: true,
+    }
+    input: {
+        function run(skip) {
+            "use strict";
+            if (skip) return;
+            class Message {
+                text() { return "PASS"; }
+            }
+            function print() {
+                console.log(new Message().text());
+            }
+            print();
+        }
+        run(true);
+        run(false);
+    }
+    expect_stdout: "PASS"
+}

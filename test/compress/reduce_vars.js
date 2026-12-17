@@ -7676,3 +7676,89 @@ conditional_chain_certain_and_uncertain_part: {
         console.log(foo)
     }
 }
+
+issue_1756_block_scoped_const_and_let: {
+    options = {
+        evaluate: true,
+        reduce_vars: true,
+        unused: true,
+    }
+    input: {
+        function f(x) {
+            if (x) {
+                const A = 256;
+                let B = "ok";
+                console.log(A, A, B);
+            }
+        }
+        f(1);
+    }
+    expect: {
+        function f(x) {
+            if (x) {
+                console.log(256, 256, "ok");
+            }
+        }
+        f(1);
+    }
+    expect_stdout: "256 256 ok"
+}
+
+issue_1756_block_scoped_reassigned_let: {
+    options = {
+        evaluate: true,
+        reduce_vars: true,
+        unused: true,
+    }
+    input: {
+        function f(x) {
+            if (x) {
+                let a = 1;
+                console.log(a);
+                a = 2;
+                console.log(a);
+            }
+        }
+        f(1);
+    }
+    expect: {
+        function f(x) {
+            if (x) {
+                let a = 1;
+                console.log(a);
+                a = 2;
+                console.log(a);
+            }
+        }
+        f(1);
+    }
+    expect_stdout: [
+        "1",
+        "2",
+    ]
+}
+
+issue_1756_block_scoped_loop_closure: {
+    options = {
+        evaluate: true,
+        reduce_vars: true,
+        unused: true,
+    }
+    input: {
+        const fns = [];
+        for (let i = 0; i < 3; i++) {
+            const v = i * 2;
+            fns.push(() => v);
+        }
+        console.log(fns.map(fn => fn()).join(","));
+    }
+    expect: {
+        const fns = [];
+        for (let i = 0; i < 3; i++) {
+            const v = i * 2;
+            fns.push(() => v);
+        }
+        console.log(fns.map(fn => fn()).join(","));
+    }
+    expect_stdout: "0,2,4"
+}

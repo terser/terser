@@ -7676,3 +7676,59 @@ conditional_chain_certain_and_uncertain_part: {
         console.log(foo)
     }
 }
+
+labelled_continue_for_step: {
+    options = {
+        evaluate: true,
+        reduce_vars: true,
+        toplevel: true,
+    }
+    input: {
+        var assigned;
+        outer: for (var i = 0; i < 2; console.log(assigned), i++) {
+            for (var j = 0; j < 2; j++)
+                if (j == 1) continue outer;
+            assigned = 1;
+        }
+    }
+    expect: {
+        var assigned;
+        outer: for (var i = 0; i < 2; console.log(assigned), i++) {
+            for (var j = 0; j < 2; j++)
+                if (j == 1) continue outer;
+            assigned = 1;
+        }
+    }
+    expect_stdout: [
+        "undefined",
+        "undefined",
+    ]
+}
+
+labelled_continue_do_condition: {
+    options = {
+        evaluate: true,
+        reduce_vars: true,
+        toplevel: true,
+    }
+    input: {
+        var assigned, i = 0;
+        outer: do {
+            for (var j = 0; j < 2; j++)
+                if (j == 1) continue outer;
+            assigned = 1;
+        } while (console.log(assigned), ++i < 2);
+    }
+    expect: {
+        var assigned, i = 0;
+        outer: do {
+            for (var j = 0; j < 2; j++)
+                if (j == 1) continue outer;
+            assigned = 1;
+        } while (console.log(assigned), ++i < 2);
+    }
+    expect_stdout: [
+        "undefined",
+        "undefined",
+    ]
+}

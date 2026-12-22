@@ -738,6 +738,26 @@ tagged_template_with_ill_formed_unicode_escape: {
     expect_stdout: "\\u{-1}"
 }
 
+tagged_template_with_unicode_escape_before_substitution: {
+    input: {
+        console.log(String.raw`\u{${0x007}}`);
+    }
+    expect_exact: "console.log(String.raw`\\u{${7}}`);";
+    expect_stdout: "\\u{7}"
+}
+
+tagged_template_with_out_of_bounds_unicode_escape: {
+    input: {
+        console.log(String.raw`\u{110000}`);
+        console.log(String.raw`\u{}`);
+    }
+    expect_exact: "console.log(String.raw`\\u{110000}`);console.log(String.raw`\\u{}`);";
+    expect_stdout: [
+        "\\u{110000}",
+        "\\u{}",
+    ]
+}
+
 tagged_template_with_comment: {
     input: {
         console.log(String.raw/*foo*/`\u`);

@@ -3258,3 +3258,111 @@ regression_retain_var_in_eliminated_default: {
     }
     expect_stdout: "100"
 }
+
+keep_switch_with_shared_binding_fallthrough: {
+    options = {
+        dead_code: true,
+        switches: true,
+    }
+    input: {
+        function f(x) {
+            switch (x) {
+              case 1:
+                const y = id("PASS");
+              default:
+                console.log(y);
+            }
+        }
+        f(1);
+    }
+    expect: {
+        function f(x) {
+            switch (x) {
+              case 1:
+                const y = id("PASS");
+              default:
+                console.log(y);
+            }
+        }
+        f(1);
+    }
+    expect_stdout: "PASS"
+}
+
+keep_switch_with_shared_binding_empty_declaration: {
+    options = {
+        dead_code: true,
+        switches: true,
+    }
+    input: {
+        function f(x) {
+            switch (x) {
+              case 1:
+                let y;
+              default:
+                y = x;
+                console.log(y);
+            }
+        }
+        f(1);
+        console.log(typeof y);
+    }
+    expect: {
+        function f(x) {
+            switch (x) {
+              case 1:
+                let y;
+              default:
+                y = x;
+                console.log(y);
+            }
+        }
+        f(1);
+        console.log(typeof y);
+    }
+    expect_stdout: [
+        "1",
+        "undefined",
+    ]
+}
+
+keep_switch_with_shared_binding_function: {
+    options = {
+        dead_code: true,
+        switches: true,
+    }
+    input: {
+        "use strict";
+        function f(x) {
+            switch (x) {
+              case 1:
+                console.log(g(1), g(2));
+                break;
+              default:
+                function g(n) { return n + x; }
+                console.log("default");
+            }
+        }
+        f(1);
+        f(2);
+    }
+    expect: {
+        "use strict";
+        function f(x) {
+            switch (x) {
+              case 1:
+                console.log(g(1), g(2));
+                break;
+              default:
+                function g(n) { return n + x; }
+                console.log("default");
+            }
+        }
+        f(1);
+        f(2);
+    }
+    expect_stdout: [
+        "2 3",
+        "default",
+    ]
+}

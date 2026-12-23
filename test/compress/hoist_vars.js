@@ -122,3 +122,18 @@ regression_toplevel_args: {
         var Foo, Bar;
     }
 }
+
+issue_1799_default_capture: {
+    options = {
+        hoist_vars: true,
+    }
+    input: {
+        function f(x, get = () => x) {
+            var before = x;
+            var x = 2;
+            console.log(before, get(), x);
+        }
+        f(1);
+    }
+    expect_stdout: "1 1 2"
+}

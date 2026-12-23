@@ -2769,3 +2769,82 @@ avoid_generating_duplicate_functions_compared_together_4: {
     }
     expect_stdout: ["true", "true"]
 }
+
+issue_1799_default_capture: {
+    options = {
+        defaults: true,
+    }
+    mangle = {}
+    input: {
+        function f(x, get = () => x) {
+            var x = 2;
+            return get();
+        }
+        console.log(f(1));
+    }
+    expect_stdout: "1"
+}
+
+issue_1799_destructured_default: {
+    options = {
+        unused: true,
+    }
+    input: {
+        function f({ x, get = () => x }) {
+            var x;
+            x = 2;
+            console.log(get(), x);
+        }
+        f({ x: 1 });
+    }
+    expect_stdout: "1 2"
+}
+
+issue_1799_computed_key: {
+    options = {
+        defaults: true,
+    }
+    input: {
+        function f(x, get, { [get = () => x]: y }) {
+            var x = 2;
+            return get();
+        }
+        console.log(f(1, null, {}));
+    }
+    expect_stdout: "1"
+}
+
+issue_1799_arrow_rest: {
+    options = {
+        defaults: true,
+        passes: 2,
+    }
+    input: {
+        const f = (get = () => x[0], ...x) => {
+            if (true) {
+                var x = [2];
+            }
+            return get();
+        };
+        console.log(f(undefined, 1));
+    }
+    expect_stdout: "1"
+}
+
+issue_1799_simple_parameter: {
+    options = {
+        unused: true,
+    }
+    input: {
+        function f(x) {
+            var x = 2;
+            return x;
+        }
+    }
+    expect: {
+        function f(x) {
+            x = 2;
+            return x;
+        }
+    }
+}

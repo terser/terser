@@ -592,3 +592,62 @@ inline_using_correct_arguments: {
         (function(s) { return s.run("123") })(a);
     }
 }
+
+dont_inline_closure_out_of_block: {
+    options = {
+        reduce_funcs: true,
+        reduce_vars: true,
+        toplevel: true,
+        unused: true,
+    }
+    input: {
+        {
+            const x = id("PASS");
+            var get = () => x;
+        }
+        {
+            let n = id(0);
+            var next = function() { return ++n; };
+        }
+        console.log(get(), next());
+    }
+    expect: {
+        {
+            const x = id("PASS");
+            var get = () => x;
+        }
+        {
+            let n = id(0);
+            var next = function() { return ++n; };
+        }
+        console.log(get(), next());
+    }
+    expect_stdout: "PASS 1"
+}
+
+dont_inline_closure_out_of_block_in_function: {
+    options = {
+        defaults: true,
+    }
+    input: {
+        function f() {
+            {
+                const x = "PASS";
+                var get = () => x;
+            }
+            return get();
+        }
+        console.log(f());
+    }
+    expect: {
+        function f() {
+            {
+                const x = "PASS";
+                var get = () => x;
+            }
+            return get();
+        }
+        console.log(f());
+    }
+    expect_stdout: "PASS"
+}

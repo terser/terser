@@ -72,6 +72,24 @@ describe("bin/terser", function() {
     after(() => {
         rimraf.sync("./tmp");
     });
+    it("Should report which input source map is not valid JSON", function(done) {
+        var command = tersercmd + " test/input/source-maps/input.js -o tmp/invalid-map.js --source-map content=test/input/source-maps/input.js";
+
+        exec(command, function(err, stdout, stderr) {
+            assert.ok(err);
+            assert.ok(stderr.startsWith("ERROR: invalid input source map: test/input/source-maps/input.js\n"), stderr);
+            done();
+        });
+    });
+    it("Should report an error when several input source maps are given", function(done) {
+        var command = tersercmd + " test/input/source-maps/input.js -o tmp/invalid-map.js --source-map content='a.map,b.map'";
+
+        exec(command, function(err, stdout, stderr) {
+            assert.ok(err);
+            assert.ok(stderr.startsWith("ERROR: invalid input source map: a.map,b.map\n"), stderr);
+            done();
+        });
+    });
     it("Should not load source map before finish reading from STDIN", function(done) {
         var mapFile = "tmp/input.js.map";
         var command = [

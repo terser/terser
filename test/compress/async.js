@@ -485,3 +485,23 @@ await_empty_seq: {
         col: 21,
     })
 }
+
+await_regexp: {
+    input: {
+        async function f() {
+            await /a/;
+            await /=b/g.exec(s);
+            return await /[/]/ / 2;
+        }
+    }
+    expect_exact: "async function f(){await/a/;await/=b/g.exec(s);return await/[/]/ /2}"
+}
+
+await_name_division: {
+    input: {
+        var await = 8, g = 2;
+        console.log(await /2/g);
+    }
+    expect_exact: "var await=8,g=2;console.log(await/2/g);"
+    expect_stdout: "2"
+}

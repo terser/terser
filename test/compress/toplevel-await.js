@@ -27,3 +27,14 @@ toplevel_await_for: {
         for await (const x of y) foo();
     }
 }
+
+toplevel_await_regexp: {
+    input: {
+        'use strict';
+        await /a/;
+    }
+    expect: {
+        'use strict';
+        await (/a/);
+    }
+}

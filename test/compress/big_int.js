@@ -107,3 +107,15 @@ big_int_slow_math_counter_examples: {
     expect_exact: "console.log({slow:999n**999n});"
     expect_stdout: true
 }
+
+negative_big_int_parens: {
+    options = {
+        defaults: true
+    }
+    input: {
+        console.log(-(2n - 5n));
+        console.log((2n - 5n) ** 2n);
+    }
+    expect_exact: "console.log(-(-3n)),console.log((-3n)**2n);"
+    expect_stdout: true
+}
